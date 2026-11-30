@@ -151,9 +151,11 @@ fun main(args: Array<String>) {
     }
 
     val both: Sink = MultiSink(listOf(ConsoleSink(), FileSink("app.log")))
-    val logger = Logger("Main", Formatter(), both)
-
+    val logger = Logger("Main", PatternFormatter(), both)
     logger.info("Hello from MultiSink")
+
+    val jsonLogger = Logger("Dispatch", JsonFormatter(), ConsoleSink())
+    jsonLogger.error("No station for car \"%\"", 7)
 
     
 }
