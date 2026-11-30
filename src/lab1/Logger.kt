@@ -5,9 +5,8 @@ enum class LogLevel {
 class Logger(
     val name: String,
     private val formatter: Formatter,
-    private val sink: ConsoleSink
+    private val sink: Sink
 ) {
-    constructor(name: String) : this(name, Formatter(), ConsoleSink())
     companion object {
         var level: LogLevel = LogLevel.INFO
     }

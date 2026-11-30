@@ -1,6 +1,6 @@
 class ParenthesesValidator {
 
-    private val logger = Logger("Parentheses")
+    private val logger = Logger("Parentheses", Formatter(), ConsoleSink())
 
     fun isValid(input: String): Boolean {
         var openCount = 0

@@ -150,24 +150,10 @@ fun main(args: Array<String>) {
         else -> LogLevel.TRACE
     }
 
-    val sharedFormatter = Formatter("[%t] [%l] %n: %m")
-    val consoleSink = ConsoleSink()
+    val both: Sink = MultiSink(listOf(ConsoleSink(), FileSink("app.log")))
+    val logger = Logger("Main", Formatter(), both)
 
-    val readerLogger = Logger("Reader", sharedFormatter, consoleSink)
-    val parserLogger = Logger("Parser", sharedFormatter, consoleSink)
-    val displayLogger = Logger("Display", sharedFormatter, consoleSink)
-    val managerLogger = Logger("Manager", sharedFormatter, consoleSink)
-
-    val filePath = if (args.isNotEmpty()) args[0] else "shop-monday.txt"
-    val reader = CommandReader(readerLogger)
-    val lines = reader.readLines(filePath) ?: return
-
-    val managers = mutableListOf<DisplayManager>()
-    val displays = mutableListOf<Display>()
-
-    for ((index, line) in lines.withIndex()) {
-        parseCommand(index + 1, line, managers, displays, parserLogger, displayLogger, managerLogger)
-    }
+    logger.info("Hello from MultiSink")
 
     
 }
