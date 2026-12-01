@@ -1,3 +1,3 @@
-interface Sink {
+interface Output {
     fun write(line: String)
 }

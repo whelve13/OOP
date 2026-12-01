@@ -1,3 +1,5 @@
+import java.io.FileNotFoundException
+
 fun findManager(name: String, managers: List<DisplayManager>): DisplayManager? {
     for (m in managers) {
         if (m.name == name) return m
@@ -141,21 +143,20 @@ fun parseCommand(
 }
 
 fun main(args: Array<String>) {
-    val levelArg = if (args.size > 1) args[1].uppercase() else "TRACE"
-    Logger.level = when (levelArg) {
-        "TRACE" -> LogLevel.TRACE
-        "INFO" -> LogLevel.INFO
-        "WARN" -> LogLevel.WARN
-        "ERROR" -> LogLevel.ERROR
-        else -> LogLevel.TRACE
+    val configPath = if (args.isNotEmpty()) args[0] else "test.conf"
+    try {
+        val config = Config.load(configPath)
+        val factory = Builder(config)
+        val logger = factory.create("Bomba")
+
+        logger.trace("This should be hidden at lv INFO")
+        logger.info("Logger loaded from %", configPath)
+        logger.error("No station for car %", 7)
+    } catch (e: FileNotFoundException) {
+        println("ERROR: ${e.message}")
+    } catch (e: ConfigException) {
+        println("CONFIG ERROR: ${e.message}")
     }
 
-    val both: Sink = MultiSink(listOf(ConsoleSink(), FileSink("app.log")))
-    val logger = Logger("Main", PatternFormatter(), both)
-    logger.info("Hello from MultiSink")
 
-    val jsonLogger = Logger("Dispatch", JsonFormatter(), ConsoleSink())
-    jsonLogger.error("No station for car \"%\"", 7)
-
-    
 }

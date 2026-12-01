@@ -1,6 +1,6 @@
 import java.io.File
 
-class FileSink(private val filePath: String) : Sink {
+class FileOutput(private val filePath: String) : Output {
     override fun write(line: String) {
         File(filePath).appendText(line + System.lineSeparator())
     }
