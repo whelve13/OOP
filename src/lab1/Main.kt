@@ -162,8 +162,32 @@ fun test() {
     println()
 }
 
+fun testService() {
+    Logger.level = LogLevel.TRACE
+    val logger = Logger("ServiceTest", PatternFormatter("[%l] %n: %m"), Writer())
+    val stats = Stats()
+
+    val e1: Refuelable = ElectricStation(stats, logger)
+    val e2: Refuelable = ElectricStation(stats, logger)
+    val gas: Refuelable = GasStation(stats, logger)
+    val peopleDinner: Dineable = PeopleDinner(stats, logger)
+    val robotDinner: Dineable = RobotDinner(stats, logger)
+
+    val car1 = Car(1, CarType.ELECTRIC, Passengers.PEOPLE, true, 30)
+    val car2 = Car(2, CarType.ELECTRIC, Passengers.ROBOTS, false, 20)
+    val car3 = Car(3, CarType.GAS, Passengers.ROBOTS, true, 45)
+
+    stats.total = 3
+
+    e1.refuel(car1); peopleDinner.serveDinner(car1); stats.recordServedCar(car1)
+    e2.refuel(car2); stats.recordServedCar(car2)
+    gas.refuel(car3); robotDinner.serveDinner(car3); stats.recordServedCar(car3)
+
+    println(stats.toJsonString())
+}
+
 fun main(args: Array<String>) {
-    test()
+    testService()
     return
 
     val configPath = if (args.isNotEmpty()) args[0] else "test.conf"
