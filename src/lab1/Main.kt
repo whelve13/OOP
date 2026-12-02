@@ -151,12 +151,12 @@ fun main(args: Array<String>) {
     }
 
     val sharedFormatter = Formatter("[%t] [%l] %n: %m")
-    val consoleSink = ConsoleSink()
+    val writer = Writer()
 
-    val readerLogger = Logger("Reader", sharedFormatter, consoleSink)
-    val parserLogger = Logger("Parser", sharedFormatter, consoleSink)
-    val displayLogger = Logger("Display", sharedFormatter, consoleSink)
-    val managerLogger = Logger("Manager", sharedFormatter, consoleSink)
+    val readerLogger = Logger("Reader", sharedFormatter, writer)
+    val parserLogger = Logger("Parser", sharedFormatter, writer)
+    val displayLogger = Logger("Display", sharedFormatter, writer)
+    val managerLogger = Logger("Manager", sharedFormatter, writer)
 
     val filePath = if (args.isNotEmpty()) args[0] else "shop-monday.txt"
     val reader = CommandReader(readerLogger)

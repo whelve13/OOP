@@ -5,9 +5,9 @@ enum class LogLevel {
 class Logger(
     val name: String,
     private val formatter: Formatter,
-    private val sink: ConsoleSink
+    private val output: Writer
 ) {
-    constructor(name: String) : this(name, Formatter(), ConsoleSink())
+    constructor(name: String) : this(name, Formatter(), Writer())
     companion object {
         var level: LogLevel = LogLevel.INFO
     }
@@ -15,7 +15,7 @@ class Logger(
         // first check level
         if (msgLevel >= level) {
             val formattedLine = formatter.format(msgLevel, name, message, *args)
-            sink.write(formattedLine)
+            output.write(formattedLine)
         }
     }
     fun trace(message: String, vararg args: Any?) = log(LogLevel.TRACE, message, *args)
