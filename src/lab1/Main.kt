@@ -186,29 +186,22 @@ fun testService() {
     println(stats.toJsonString())
 }
 
-fun main(args: Array<String>) {
-    // testService()
-    // return
+fun testAsyncOutput() {
+    val asyncOut = AsyncOutput(FileOutput("async-test.log"))
+    val logger = Logger("AsyncTest", PatternFormatter("[%t] [%l] %n: %m"), asyncOut)
+    Logger.level = LogLevel.TRACE
 
-    val configPath = if (args.isNotEmpty()) args[0] else "test.conf"
-    try {
-        val config = Config.load(configPath)
-        val builder = Builder(config)
-
-        val inputPath = config.getOr("input", "cars-sample.txt")
-        val reader: CarReader = if (inputPath.endsWith(".json")) {
-            JsonCarReader(builder.create("CarReader"))
-        } else {
-            LinesCarReader(builder.create("CarReader"))
-        }
-
-        val result = reader.readCars(inputPath)
-        println("Total: ${result.total}, Valid: ${result.cars.size}, Rejected: ${result.rejected}")
-    } catch (e: FileNotFoundException) {
-        println("ERROR: ${e.message}")
-    } catch (e: ConfigException) {
-        println("CONFIG ERROR: ${e.message}")
+    for (i in 1..5) {
+        logger.info("Async log line %", i)
     }
+
+    asyncOut.close()
+    println("Done! Check async-test.log")
+}
+
+fun main(args: Array<String>) {
+    testAsyncOutput()
+    return
 
     val configPath = if (args.isNotEmpty()) args[0] else "stations-good.conf"
 
