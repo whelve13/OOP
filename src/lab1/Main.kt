@@ -142,7 +142,30 @@ fun parseCommand(
     }
 }
 
+fun test() {
+    val q1: Queue<Int> = CircQueue(2)
+    q1.enqueue(10)
+    q1.enqueue(20)
+    println("Circular full: ${q1.isFull()}, dequeue: ${q1.dequeue()}")
+    q1.enqueue(30)
+    println("Circular next: ${q1.dequeue()}, ${q1.dequeue()}")
+
+    val q2: Queue<String> = LinkedQueue()
+    q2.enqueue("alpha")
+    q2.enqueue("beta")
+    println("Linked: ${q2.dequeue()}, ${q2.dequeue()}")
+
+    val q3: Queue<Int> = DynamicArrayQueue(2)
+    for (i in 1..5) q3.enqueue(i)
+    print("DynamicArray: ")
+    while (!q3.isEmpty()) print("${q3.dequeue()} ")
+    println()
+}
+
 fun main(args: Array<String>) {
+    test()
+    return
+
     val configPath = if (args.isNotEmpty()) args[0] else "test.conf"
     try {
         val config = Config.load(configPath)
