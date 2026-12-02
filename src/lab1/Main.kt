@@ -146,17 +146,22 @@ fun main(args: Array<String>) {
     val configPath = if (args.isNotEmpty()) args[0] else "test.conf"
     try {
         val config = Config.load(configPath)
-        val factory = Builder(config)
-        val logger = factory.create("Bomba")
+        val builder = Builder(config)
 
-        logger.trace("This should be hidden at lv INFO")
-        logger.info("Logger loaded from %", configPath)
-        logger.error("No station for car %", 7)
+        val inputPath = config.getOr("input", "cars-sample.txt")
+        val reader: CarReader = if (inputPath.endsWith(".json")) {
+            JsonCarReader(builder.create("CarReader"))
+        } else {
+            LinesCarReader(builder.create("CarReader"))
+        }
+
+        val result = reader.readCars(inputPath)
+        println("Total: ${result.total}, Valid: ${result.cars.size}, Rejected: ${result.rejected}")
     } catch (e: FileNotFoundException) {
         println("ERROR: ${e.message}")
     } catch (e: ConfigException) {
         println("CONFIG ERROR: ${e.message}")
     }
 
-
+    
 }
