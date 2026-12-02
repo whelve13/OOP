@@ -36,7 +36,7 @@ class CarStation(
     }
 }
 
-class StationFactory(
+class StationBuilder(
     private val stats: Stats,
     private val builder: Builder
 ) {
@@ -97,5 +97,44 @@ class StationFactory(
 
         stationLogger.info("Station % built (%, %, %)", name, fuelStr, diningStr, queueStr)
         return CarStation(name, queue, fuel, dining, stats, stationLogger)
+    }
+}
+
+class NoStationException(message: String) : Exception(message)
+
+class Dispatcher(
+    private val stations: List<CarStation>,
+    private val serveEvery: Int,
+    private val logger: Logger
+) {
+    private var dispatchedSinceServe = 0
+
+    fun dispatch(car: Car) {
+        for (station in stations) {
+            if (!station.canServe(car)) continue
+
+            if (station.isFull()) {
+                logger.warn("Station % is full for car %, trying next one", station.name, car.id)
+                continue
+            }
+
+            station.addCar(car)
+            dispatchedSinceServe++
+            if (dispatchedSinceServe >= serveEvery) {
+                serveAll()
+                dispatchedSinceServe = 0
+            }
+            return
+        }
+
+        throw NoStationException(
+            "No available station for car ${car.id} (${car.type}, ${car.passengers}, dining=${car.isDining})"
+        )
+    }
+
+    fun serveAll() {
+        for (station in stations) {
+            station.serveCars()
+        }
     }
 }

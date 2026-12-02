@@ -187,8 +187,8 @@ fun testService() {
 }
 
 fun main(args: Array<String>) {
-    testService()
-    return
+    // testService()
+    // return
 
     val configPath = if (args.isNotEmpty()) args[0] else "test.conf"
     try {
@@ -204,6 +204,58 @@ fun main(args: Array<String>) {
 
         val result = reader.readCars(inputPath)
         println("Total: ${result.total}, Valid: ${result.cars.size}, Rejected: ${result.rejected}")
+    } catch (e: FileNotFoundException) {
+        println("ERROR: ${e.message}")
+    } catch (e: ConfigException) {
+        println("CONFIG ERROR: ${e.message}")
+    }
+
+    val configPath = if (args.isNotEmpty()) args[0] else "stations-good.conf"
+
+    try {
+        val config = Config.load(configPath)
+        val builder = Builder(config)
+
+        val mainLogger = builder.create("Main")
+        val readerLogger = builder.create("CarReader")
+        val dispatcherLogger = builder.create("Dispatcher")
+
+        val serveEveryStr = config.getOr("serve.every", "5")
+        val serveEvery = serveEveryStr.toIntOrNull()
+            ?: throw ConfigException("Invalid serve.every value: '$serveEveryStr'")
+        if (serveEvery <= 0) {
+            throw ConfigException("serve.every must be > 0, got $serveEvery")
+        }
+
+        val inputPath = config.getOr("input", "cars.txt")
+        val stats = Stats()
+
+        val stations = StationBuilder(stats, builder).buildAll(config)
+        val dispatcher = Dispatcher(stations, serveEvery, dispatcherLogger)
+
+        val reader: CarReader = if (inputPath.endsWith(".json")) {
+            JsonCarReader(readerLogger)
+        } else {
+            LinesCarReader(readerLogger)
+        }
+
+        val readResult = reader.readCars(inputPath)
+        stats.total = readResult.total
+        stats.rejected = readResult.rejected
+
+        for (car in readResult.cars) {
+            try {
+                dispatcher.dispatch(car)
+            } catch (e: NoStationException) {
+                stats.unserved++
+                dispatcherLogger.error("No station: %", e.message)
+            }
+        }
+
+        dispatcher.serveAll()
+
+        mainLogger.info("Final stats: %", stats.toJsonString().replace("\n", " "))
+        println(stats.toJsonString())
     } catch (e: FileNotFoundException) {
         println("ERROR: ${e.message}")
     } catch (e: ConfigException) {
