@@ -12,3 +12,6 @@ out/
 *.swp
 .DS_Store
 Thumbs.db
+*.log
+*.txt
+*.conf
